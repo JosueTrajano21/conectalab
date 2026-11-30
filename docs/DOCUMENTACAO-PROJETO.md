@@ -2,7 +2,7 @@
 
 **Plataforma Digital Integrada para Negócios Locais, Capacitação Segmentada, Oportunidades e Relatórios de Desempenho**
 
-*Versão 2.0 · Paulista, Pernambuco · Repositório: [github.com/JosueTrajano21/conectalab](https://github.com/JosueTrajano21/conectalab)*
+*Versão 2.0 · Paulista, Pernambuco · Site ao vivo: [josuetrajano21.github.io/conectalab](https://josuetrajano21.github.io/conectalab/) · Repositório: [github.com/JosueTrajano21/conectalab](https://github.com/JosueTrajano21/conectalab)*
 
 ---
 

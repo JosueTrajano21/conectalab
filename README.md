@@ -1,5 +1,7 @@
 # Conecta Lab · Paulista
 
+🌐 **Site ao vivo:** https://josuetrajano21.github.io/conectalab/
+
 Plataforma web completa voltada à conexão entre empresas locais, clientes, capacitação segmentada, oportunidades e acompanhamento de resultados por gráficos em Paulista (PE).
 
 ## Principais funcionalidades
