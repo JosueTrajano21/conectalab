@@ -5,7 +5,7 @@
 const CLPublicViews = (() => {
   const { icon, esc, link, brand, planCard, businessCard } = CLUI;
 
-  function publicHeader(active = '') {
+  function publicHeader(active = '', mobileMenuOpen = false) {
     return `
       <header class="site-header">
         <div class="site-container site-header-inner">
@@ -19,8 +19,19 @@ const CLPublicViews = (() => {
           <div class="site-header-actions">
             ${link('entrar', 'Entrar', `btn ghost sm ${active === 'entrar' ? 'active-btn' : ''}`)}
             ${link('cadastro', 'Criar conta', 'btn sm')}
+            <button type="button" class="icon-btn sm mobile-menu-btn" data-action="toggle-public-menu" aria-label="Abrir menu" aria-expanded="${mobileMenuOpen ? 'true' : 'false'}">
+              ${icon(mobileMenuOpen ? 'x' : 'menu')}
+            </button>
           </div>
         </div>
+        ${mobileMenuOpen ? `
+          <nav class="mobile-public-drawer" aria-label="Menu mobile">
+            <a href="#/" data-scroll="perfis">Para Empresas e Clientes</a>
+            <a href="#/" data-scroll="relatorios">Relatórios com Gráficos</a>
+            <a href="#/" data-scroll="planos">Planos Gratuitos e Pagos</a>
+            <a href="#/" data-scroll="faq">Perguntas Frequentes</a>
+          </nav>
+        ` : ''}
       </header>
     `;
   }
@@ -41,7 +52,7 @@ const CLPublicViews = (() => {
 
     return `
       <div class="public-site">
-        ${publicHeader('landing')}
+        ${publicHeader('landing', !!app.ui.publicMenuOpen)}
 
         <!-- HERO -->
         <section class="lp-hero">
@@ -348,7 +359,7 @@ const CLPublicViews = (() => {
   function loginPage(app) {
     return `
       <div class="auth-page">
-        ${publicHeader('entrar')}
+        ${publicHeader('entrar', !!app.ui.publicMenuOpen)}
         <div class="auth-split site-container">
           <aside class="auth-aside">
             <img src="assets/bakery.jpg" alt="Negócio local em Paulista">
@@ -418,7 +429,7 @@ const CLPublicViews = (() => {
 
     return `
       <div class="auth-page register-page">
-        ${publicHeader('cadastro')}
+        ${publicHeader('cadastro', !!app.ui.publicMenuOpen)}
         <div class="site-container register-wrap">
           <div class="register-head">
             <p class="eyebrow">CADASTRO PERSONALIZADO</p>

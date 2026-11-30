@@ -37,11 +37,29 @@
       clientVacTab: 'abertas',
       networkFilter: 'Todos',
       planCycle: null,
+      publicMenuOpen: false,
       modal: null,
       modalData: null,
       checkoutMethod: 'pix'
     }
   };
+
+  function resetProfileFilters() {
+    app.ui.reportPeriod = '6m';
+    app.ui.reportCategory = 'Todas';
+    app.ui.businessFilter = 'Todos';
+    app.ui.onlyFavorites = false;
+    app.ui.exploreQuery = '';
+    app.ui.courseFilter = 'Todos';
+    app.ui.courseAccessFilter = 'all';
+    app.ui.activeLesson = 0;
+    app.ui.oppFilter = 'Todos';
+    app.ui.clientVacTab = 'abertas';
+    app.ui.networkFilter = 'Todos';
+    app.ui.publicMenuOpen = false;
+    app.ui.modal = null;
+    app.ui.modalData = null;
+  }
 
   function toast(message, tone = 'default') {
     document.querySelector('.toast')?.remove();
@@ -74,6 +92,7 @@
   async function loginAccount(account) {
     app.currentUser = account;
     app.ui.authError = '';
+    resetProfileFilters();
     app.ui.planCycle = account.billingCycle || 'monthly';
     await LabDB.setMeta('sessionAccountId', account.id);
     const home = account.role === 'company' ? '/painel' : '/inicio';
@@ -83,7 +102,7 @@
 
   async function logout() {
     app.currentUser = null;
-    app.ui.modal = null;
+    resetProfileFilters();
     await LabDB.setMeta('sessionAccountId', null);
     location.hash = '/';
     toast('Você saiu da sua conta.');
@@ -247,6 +266,7 @@
 
     root.innerHTML = CLAppViews.appLayout(app, html, activeNav);
     document.title = `${pageTitle} · Conecta Lab`;
+    document.body.style.overflow = app.ui.modal ? 'hidden' : '';
 
     if (routeChanged && !app.ui.modal) {
       lastRouteKey = routeKey;
@@ -266,12 +286,14 @@
     const scrollTarget = e.target.closest('[data-scroll]');
     if (scrollTarget) {
       e.preventDefault();
+      app.ui.publicMenuOpen = false;
       const targetId = scrollTarget.dataset.scroll;
       if (parseRoute()[0] !== '') {
         location.hash = '/';
-        setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' }), 60);
+        setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' }), 80);
       } else {
-        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+        render();
+        setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' }), 20);
       }
       return;
     }
@@ -296,6 +318,11 @@
     const action = el.dataset.action;
 
     // --- Landing & Auth ---
+    if (action === 'toggle-public-menu') {
+      app.ui.publicMenuOpen = !app.ui.publicMenuOpen;
+      render();
+      return;
+    }
     if (action === 'lp-plan-role') {
       app.ui.landingPlanRole = el.dataset.role;
       render();
@@ -479,6 +506,28 @@
       return;
     }
 
+    if (action === 'delete-study') {
+      const id = el.dataset.id;
+      app.studyLogs = app.studyLogs.filter(l => l.id !== id);
+      await LabDB.deleteItem('studyLogs', id);
+      toast('Sessão de estudo removida.');
+      render();
+      return;
+    }
+    if (action === 'clear-course-filters') {
+      app.ui.courseFilter = 'Todos';
+      app.ui.courseAccessFilter = 'all';
+      render();
+      return;
+    }
+    if (action === 'clear-explore') {
+      app.ui.exploreQuery = '';
+      app.ui.businessFilter = 'Todos';
+      app.ui.onlyFavorites = false;
+      render();
+      return;
+    }
+
     // --- Cursos & Aulas ---
     if (action === 'course-filter') {
       app.ui.courseFilter = el.dataset.value;
@@ -518,9 +567,19 @@
     if (action === 'toggle-vacancy') {
       const opp = app.opportunities.find(o => o.id === el.dataset.id);
       if (opp) {
-        opp.status = opp.status === 'Encerrada' ? 'Aberta' : 'Encerrada';
+        const willOpen = opp.status === 'Encerrada';
+        if (willOpen) {
+          const plan = CLData.getPlan('company', app.currentUser.planId);
+          const openCount = app.opportunities.filter(o => (o.ownerEmail === app.currentUser.email || o.businessId === app.currentUser.businessId) && o.status !== 'Encerrada').length;
+          if (openCount >= plan.limits.maxVacancies) {
+            toast(`Seu plano ${plan.name} permite até ${plan.limits.maxVacancies} vaga(s) ativa(s). Faça upgrade para reabrir.`, 'warn');
+            location.hash = '/planos';
+            return;
+          }
+        }
+        opp.status = willOpen ? 'Aberta' : 'Encerrada';
         await LabDB.putItem('opportunities', opp);
-        toast(opp.status === 'Encerrada' ? 'Vaga encerrada.' : 'Vaga reaberta!');
+        toast(willOpen ? 'Vaga reaberta!' : 'Vaga encerrada.');
         render();
       }
       return;
@@ -580,15 +639,40 @@
   });
 
   /* ==========================================================================
-     EVENTOS DE INPUT E CHANGE
+     EVENTOS DE INPUT E CHANGE (BUSCA AO VIVO + MÁSCARAS)
      ========================================================================== */
   document.addEventListener('input', (e) => {
-    if (e.target.id === 'business-search') {
-      app.ui.exploreQuery = e.target.value;
-      const q = e.target.value.trim().toLowerCase();
+    const t = e.target;
+    if (t.id === 'business-search') {
+      app.ui.exploreQuery = t.value;
+      const q = t.value.trim().toLowerCase();
+      let visible = 0;
       document.querySelectorAll('.business-card').forEach(card => {
-        card.hidden = !card.dataset.search.includes(q);
+        const match = card.dataset.search.includes(q);
+        card.hidden = !match;
+        if (match) visible++;
       });
+      const countEl = document.getElementById('business-count');
+      if (countEl) countEl.textContent = `${visible} ${visible === 1 ? 'resultado encontrado' : 'resultados encontrados'}`;
+      const emptyEl = document.getElementById('business-search-empty');
+      if (emptyEl) emptyEl.hidden = visible > 0;
+      return;
+    }
+
+    // Máscaras leves de formatação em tempo real
+    if (t.name === 'phone') {
+      const d = t.value.replace(/\D/g, '').slice(0, 11);
+      if (d.length > 6) t.value = `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+      else if (d.length > 2) t.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    } else if (t.name === 'cnpj') {
+      const d = t.value.replace(/\D/g, '').slice(0, 14);
+      t.value = d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+    } else if (t.name === 'cardNumber') {
+      const d = t.value.replace(/\D/g, '').slice(0, 16);
+      t.value = d.replace(/(\d{4})(?=\d)/g, '$1 ');
+    } else if (t.name === 'cardExp') {
+      const d = t.value.replace(/\D/g, '').slice(0, 4);
+      t.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
     }
   });
 
@@ -682,6 +766,7 @@
       const accId = 'acc-' + Date.now();
       const bizId = role === 'company' ? 'biz-' + Date.now() : null;
 
+      const price = (reg.billingCycle === 'annual') ? plan.annualPrice : plan.monthlyPrice;
       const newAcc = {
         id: accId,
         role,
@@ -691,6 +776,14 @@
         planId: plan.id,
         billingCycle: reg.billingCycle || 'monthly',
         planStartedAt: new Date().toISOString().slice(0, 10),
+        planHistory: [{
+          date: new Date().toLocaleDateString('pt-BR'),
+          planName: plan.name,
+          cycle: reg.billingCycle === 'annual' ? 'Anual (-20%)' : 'Mensal',
+          method: price === 0 ? 'Gratuito' : (reg.paymentMethod === 'card' ? 'Cartão de Crédito' : 'Pix'),
+          status: 'Ativo',
+          amount: price
+        }],
         neighborhood: reg.neighborhood || 'Paulista',
         phone: reg.phone || '',
         lessons: {},
@@ -759,9 +852,19 @@
       const planId = form.dataset.plan;
       const cycle = form.dataset.cycle || 'monthly';
       const plan = CLData.getPlan(app.currentUser.role, planId);
+      const price = cycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
       app.currentUser.planId = plan.id;
       app.currentUser.billingCycle = cycle;
       app.currentUser.planStartedAt = new Date().toISOString().slice(0, 10);
+      app.currentUser.planHistory = app.currentUser.planHistory || [];
+      app.currentUser.planHistory.unshift({
+        date: new Date().toLocaleDateString('pt-BR'),
+        planName: plan.name,
+        cycle: cycle === 'annual' ? 'Anual (-20%)' : 'Mensal',
+        method: price === 0 ? 'Gratuito' : (app.ui.checkoutMethod === 'card' ? 'Cartão de Crédito' : 'Pix'),
+        status: 'Ativo',
+        amount: price
+      });
       await saveCurrentUser();
 
       // Atualiza selo verificado da empresa se for conta empresa
@@ -800,6 +903,9 @@
       };
       app.records.push(rec);
       await LabDB.putItem('records', rec);
+      if (app.ui.reportCategory !== 'Todas' && app.ui.reportCategory !== rec.category) {
+        app.ui.reportCategory = 'Todas';
+      }
       app.ui.modal = null;
       toast('Resultado registrado! Gráficos atualizados.');
       render();
@@ -816,6 +922,16 @@
       await saveCurrentUser();
       app.ui.modal = null;
       toast('Metas do mês atualizadas!');
+      render();
+      return;
+    }
+
+    // 6b. Editar meta semanal de estudo (Cliente)
+    if (form.id === 'edit-study-goal-form') {
+      app.currentUser.weeklyStudyGoalMinutes = Math.max(15, Number(v.minutes) || 120);
+      await saveCurrentUser();
+      app.ui.modal = null;
+      toast('Meta semanal atualizada no gráfico!');
       render();
       return;
     }
@@ -934,11 +1050,12 @@
       const businessId = form.dataset.business;
       const text = v.message.trim();
       if (!text) return;
+      const role = app.currentUser.role;
       const msg = {
         id: 'msg-' + Date.now(),
         businessId,
-        senderRole: app.currentUser.role,
-        senderName: app.currentUser.role === 'company' ? (app.currentUser.business?.name || app.currentUser.name) : app.currentUser.name,
+        senderRole: role,
+        senderName: role === 'company' ? (app.currentUser.business?.name || app.currentUser.name) : app.currentUser.name,
         text,
         timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
       };
@@ -947,6 +1064,28 @@
       form.reset();
       render();
       toast('Mensagem enviada!');
+
+      // Resposta cordial contextual automática para o cliente sentir o atendimento vivo
+      if (role === 'client') {
+        const biz = app.businesses.find(b => b.id === businessId);
+        const priorAuto = app.messages.filter(m => m.businessId === businessId && m.autoReply).length;
+        if (biz && priorAuto === 0) {
+          setTimeout(async () => {
+            const reply = {
+              id: 'msg-reply-' + Date.now(),
+              businessId,
+              senderRole: 'company',
+              senderName: biz.name,
+              autoReply: true,
+              text: `Recebemos sua mensagem, ${app.currentUser?.name?.split(' ')[0] || 'cliente'}! Nossa equipe da ${biz.name} já está verificando e te responde em instantes. Nosso horário: ${biz.hours}.`,
+              timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            };
+            app.messages.push(reply);
+            await LabDB.putItem('messages', reply);
+            if (parseRoute()[0] === 'conversa' && parseRoute()[1] === businessId) render();
+          }, 700);
+        }
+      }
       return;
     }
 
@@ -982,11 +1121,25 @@
 
     // 14. Editar perfil
     if (form.id === 'profile-edit-form') {
+      const oldEmail = app.currentUser.email;
+      const newEmail = v.email.trim().toLowerCase();
+      if (newEmail !== oldEmail && app.accounts.some(a => a.email.toLowerCase() === newEmail)) {
+        toast('Este e-mail já está em uso por outra conta.', 'warn');
+        return;
+      }
       app.currentUser.name = v.name.trim();
-      app.currentUser.email = v.email.trim().toLowerCase();
+      app.currentUser.email = newEmail;
       app.currentUser.neighborhood = v.neighborhood.trim();
       app.currentUser.phone = v.phone.trim();
       await saveCurrentUser();
+
+      // Se e-mail mudou, propaga para registros, negócios, vagas e estudos próprios
+      if (newEmail !== oldEmail) {
+        for (const r of app.records) if (r.ownerEmail === oldEmail) { r.ownerEmail = newEmail; await LabDB.putItem('records', r); }
+        for (const o of app.opportunities) if (o.ownerEmail === oldEmail) { o.ownerEmail = newEmail; await LabDB.putItem('opportunities', o); }
+        for (const b of app.businesses) if (b.ownerEmail === oldEmail) { b.ownerEmail = newEmail; await LabDB.putItem('businesses', b); }
+        for (const l of app.studyLogs) if (l.ownerEmail === oldEmail) { l.ownerEmail = newEmail; await LabDB.putItem('studyLogs', l); }
+      }
       toast('Perfil atualizado com sucesso!');
       render();
     }

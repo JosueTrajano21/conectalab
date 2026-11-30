@@ -211,9 +211,12 @@ const CLAppViews = (() => {
     const netProfit = totalRevenue - totalExpense;
     const margin = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 100) : 0;
 
-    // Current month (Nov) metrics for goals
+    // Current month (Nov) vs previous month (Oct) metrics for dynamic growth & goals
     const novRecs = allRecs.filter(r => r.month === 'Nov' || (r.date && r.date >= '2026-11-01'));
+    const octRecs = allRecs.filter(r => r.month === 'Out');
     const novRevenue = novRecs.filter(r => r.type === 'receita').reduce((s, r) => s + Number(r.amount || 0), 0);
+    const octRevenue = octRecs.filter(r => r.type === 'receita').reduce((s, r) => s + Number(r.amount || 0), 0);
+    const monthlyGrowthPct = octRevenue > 0 ? Math.round(((novRevenue - octRevenue) / octRevenue) * 100) : 0;
     const novOrders = novRecs.filter(r => r.type === 'receita').length * 4; // represents orders grouped per entry
 
     return {
@@ -224,6 +227,7 @@ const CLAppViews = (() => {
       margin,
       completedCount,
       novRevenue,
+      monthlyGrowthPct,
       novOrders,
       series: monthLabels.map(m => byMonth[m]).filter(Boolean),
       categoryDist: Object.entries(byCategory).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value),
@@ -263,7 +267,7 @@ const CLAppViews = (() => {
       <!-- KPI GRID -->
       <section class="kpi-grid">
         <article class="kpi-card">
-          <div class="kpi-top"><span>Receita no mês</span><span class="kpi-badge up">+18%</span></div>
+          <div class="kpi-top"><span>Receita no mês</span><span class="kpi-badge ${analytics.monthlyGrowthPct >= 0 ? 'up' : 'neutral'}">${analytics.monthlyGrowthPct >= 0 ? '+' : ''}${analytics.monthlyGrowthPct}% vs mês ant.</span></div>
           <strong>${CLData.formatBRL(analytics.novRevenue)}</strong>
           <small>Meta mensal: ${CLData.formatBRL(user.goals?.monthlyRevenue || 13500)}</small>
         </article>
@@ -974,7 +978,7 @@ const CLAppViews = (() => {
     const onlyFav = !!app.ui.onlyFavorites;
     const query = app.ui.exploreQuery || '';
 
-    const categories = ['Todos', 'Padaria e café', 'Costura e ajustes', 'Flores e presentes', 'Beleza e bem-estar', 'Serviços e espaço'];
+    const categories = ['Todos', ...new Set(app.businesses.map(b => b.category))];
     const filtered = app.businesses.filter(b => {
       if (filter !== 'Todos' && b.category !== filter) return false;
       if (onlyFav && !(user.favorites || []).includes(b.id)) return false;
@@ -1004,17 +1008,18 @@ const CLAppViews = (() => {
 
       <div class="chiprow" style="margin-top:16px">
         ${categories.map(c =>
-          `<button type="button" class="chip ${filter === c ? 'active' : ''}" data-action="business-filter" data-value="${c}">${c}</button>`
+          `<button type="button" class="chip ${filter === c ? 'active' : ''}" data-action="business-filter" data-value="${esc(c)}">${esc(c)}</button>`
         ).join('')}
       </div>
 
       <section class="section">
         <div class="section-head">
-          <div><h2>${onlyFav ? 'Seus estabelecimentos favoritos' : (filter === 'Todos' ? 'Todos os negócios em Paulista' : filter)}</h2><p>${filtered.length} resultado(s) encontrado(s)</p></div>
+          <div><h2>${onlyFav ? 'Seus estabelecimentos favoritos' : (filter === 'Todos' ? 'Todos os negócios em Paulista' : esc(filter))}</h2><p id="business-count">${filtered.length} ${filtered.length === 1 ? 'resultado encontrado' : 'resultados encontrados'}</p></div>
         </div>
         ${filtered.length
-          ? `<div class="business-grid" id="business-results">${filtered.map(b => businessCard(b, user)).join('')}</div>`
-          : `<div class="empty">Nenhum negócio encontrado com esses filtros. Tente limpar a busca ou escolher outra categoria.</div>`
+          ? `<div class="business-grid" id="business-results">${filtered.map(b => businessCard(b, user)).join('')}</div>
+             <div class="empty" id="business-search-empty" hidden><h3>Nenhum negócio corresponde à busca</h3><p>Tente outro nome, bairro ou categoria.</p><button type="button" class="btn outline sm" data-action="clear-explore">Limpar filtros</button></div>`
+          : `<div class="empty"><h3>Nenhum negócio encontrado</h3><p>Nenhum estabelecimento corresponde aos filtros atuais.</p><button type="button" class="btn outline sm" data-action="clear-explore">Limpar filtros</button></div>`
         }
       </section>
     `;
@@ -1042,7 +1047,7 @@ const CLAppViews = (() => {
             <h1>${esc(b.name)}</h1>
             <div class="rating lg">
               <span class="star">★</span> <b>${Number(b.rating).toFixed(1).replace('.', ',')}</b>
-              (${b.reviewsCount} avaliações) · ${esc(b.neighborhood)}, Paulista · ${esc(b.distance)}
+              (${b.reviewsCount} ${b.reviewsCount === 1 ? 'avaliação' : 'avaliações'}) · ${esc(b.neighborhood)}, Paulista · ${esc(b.distance)}
             </div>
             <p>${esc(b.about || b.description)}</p>
             <div class="detail-actions">
@@ -1093,6 +1098,7 @@ const CLAppViews = (() => {
                     <option value="4">★★★★☆ (4 - Muito bom)</option>
                     <option value="3">★★★☆☆ (3 - Bom)</option>
                     <option value="2">★★☆☆☆ (2 - Regular)</option>
+                    <option value="1">★☆☆☆☆ (1 - Precisa melhorar)</option>
                   </select>
                 </div>
                 <div class="field">
@@ -1368,7 +1374,13 @@ const CLAppViews = (() => {
 
       <section class="section">
         <div class="panel">
-          <h2>Metas pessoais de aprendizado</h2>
+          <div class="panel-head-row">
+            <div>
+              <h2>Metas pessoais de aprendizado</h2>
+              <p class="muted">Ajuste sua meta semanal de acordo com a sua rotina.</p>
+            </div>
+            <button type="button" class="btn outline sm no-print" data-action="open-modal" data-modal="edit-study-goal">${icon('sliders')} Ajustar meta</button>
+          </div>
           ${CLCharts.goalBars([
             {
               label: 'Meta da Semana Atual',
@@ -1382,11 +1394,51 @@ const CLAppViews = (() => {
               label: 'Cursos Concluídos na Trilha',
               current: completedCourses,
               target: 3,
-              formattedCurrent: `${completedCourses} cursos`,
+              formattedCurrent: `${completedCourses} ${completedCourses === 1 ? 'curso' : 'cursos'}`,
               formattedTarget: '3 cursos',
               color: '#2563eb'
             }
           ])}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="panel">
+          <div class="panel-head-row">
+            <div>
+              <h2>Histórico de Sessões de Estudo (${userLogs.length})</h2>
+              <p class="muted">Cada sessão registrada alimenta automaticamente seus gráficos.</p>
+            </div>
+            <button type="button" class="btn sm no-print" data-action="open-modal" data-modal="add-study">${icon('plus')} Nova sessão</button>
+          </div>
+          ${userLogs.length ? `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Semana</th>
+                    <th>Área</th>
+                    <th>O que foi praticado</th>
+                    <th class="num">Duração</th>
+                    <th class="no-print"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[...userLogs].reverse().map(l => `
+                    <tr>
+                      <td><span class="pill soft">${esc(l.week || 'Sem 4')}</span></td>
+                      <td><strong>${esc(l.area)}</strong></td>
+                      <td>${esc(l.note)}</td>
+                      <td class="num pos">${Number(l.minutes)} min</td>
+                      <td class="no-print">
+                        <button type="button" class="icon-btn sm" data-action="delete-study" data-id="${l.id}" title="Remover sessão" aria-label="Remover sessão">${icon('trash')}</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="empty">Nenhuma sessão registrada ainda. Clique em "Registrar estudo" para começar.</div>`}
         </div>
       </section>
     `;
@@ -1507,9 +1559,17 @@ const CLAppViews = (() => {
       </div>
 
       <section class="section">
-        <div class="course-grid">
-          ${filtered.map(c => courseCard(c, user)).join('')}
-        </div>
+        ${filtered.length ? `
+          <div class="course-grid">
+            ${filtered.map(c => courseCard(c, user)).join('')}
+          </div>
+        ` : `
+          <div class="empty">
+            <h3>Nenhum curso encontrado neste filtro</h3>
+            <p>Combine outra categoria ou exiba todos os cursos disponíveis para o seu perfil.</p>
+            <button type="button" class="btn outline sm" data-action="clear-course-filters">Ver todos os cursos</button>
+          </div>
+        `}
       </section>
     `;
   }
@@ -1628,8 +1688,22 @@ const CLAppViews = (() => {
 
   function certificatePage(app, courseId) {
     const user = app.currentUser;
+    const plan = CLData.getPlan(user.role, user.planId);
     const course = CLData.COURSES.find(c => c.id === courseId && c.audience === user.role);
-    if (!course) return link('cursos', 'Voltar para cursos', 'btn');
+    if (!course) return `<div class="empty"><h3>Curso não encontrado</h3>${link('cursos', 'Voltar para cursos', 'btn')}</div>`;
+    const unlocked = course.requiredTier <= plan.tier;
+    const doneCount = (user.lessons?.[course.id] || []).length;
+    if (!unlocked || doneCount < course.lessons.length) {
+      return `
+        <div class="empty">
+          <h3>Certificado ainda não liberado</h3>
+          <p>${!unlocked
+            ? `Este curso faz parte do plano ${esc(course.planLabel)}. Faça upgrade para concluir as aulas.`
+            : `Você concluiu ${doneCount} de ${course.lessons.length} aulas. Conclua todas as aulas para emitir seu certificado digital.`}</p>
+          ${link(unlocked ? 'curso/' + course.id : 'planos', unlocked ? 'Continuar curso' : 'Ver planos', 'btn')}
+        </div>
+      `;
+    }
     const code = 'CL-' + course.id.toUpperCase().replace(/[^A-Z0-9]/g, '') + '-' + String(user.id).slice(-4).toUpperCase();
 
     return `
@@ -1721,7 +1795,92 @@ const CLAppViews = (() => {
         </div>
       </section>
 
-      <!-- HISTÓRICO / GARANTIAS -->
+      <!-- TABELA COMPARATIVA DE RECURSOS -->
+      <section class="section panel">
+        <div class="panel-head-row">
+          <div>
+            <h2>Comparativo completo de recursos</h2>
+            <p class="muted">Veja lado a lado o que muda em cada plano para ${user.role === 'company' ? 'Empresas' : 'Clientes'}.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compare-table">
+            <thead>
+              <tr>
+                <th>Recurso</th>
+                ${plans.map(p => `<th class="num">${esc(p.name)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${(user.role === 'company' ? [
+                ['Vitrine comercial em Paulista', 'Incluso', 'Com selo Verificada', 'Destaque na Home'],
+                ['Cursos Empresariais B2B', '3 gratuitos', '5 cursos (até Pro)', 'Todos os 6 cursos'],
+                ['Relatório de Desempenho (Gráficos + PDF)', '30 dias a 6 meses', 'Completo + Anual', 'Executivo completo'],
+                ['Exportação de dados em CSV', '—', 'Incluso', 'Incluso'],
+                ['Vagas ativas simultâneas', 'Até 1 vaga', 'Até 5 vagas', 'Ilimitadas'],
+                ['Equipe e mentoria mensal', '1 usuário', 'Até 3 usuários', '10 usuários + Mentoria']
+              ] : [
+                ['Explorar negócios, favoritos e chat', 'Incluso', 'Incluso', 'Incluso'],
+                ['Cursos exclusivos para Clientes', '3 gratuitos', '5 cursos (Conecta+)', 'Todos os 6 cursos'],
+                ['Clube de cupons em parceiros locais', '—', 'Incluso', 'Incluso'],
+                ['Destaque nas candidaturas a vagas', '—', 'Incluso', 'Prioridade máxima'],
+                ['Meu Progresso com gráficos + CSV', 'Gráficos + PDF', 'Gráficos + PDF + CSV', 'Completo + Verificado'],
+                ['Revisão de currículo e acesso antecipado', '—', '—', 'Incluso']
+              ]).map(row => `
+                <tr>
+                  <td><strong>${esc(row[0])}</strong></td>
+                  <td class="num">${esc(row[1])}</td>
+                  <td class="num pos">${esc(row[2])}</td>
+                  <td class="num">${esc(row[3])}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- HISTÓRICO DE ASSINATURA & RECIBOS -->
+      <section class="section panel">
+        <div class="panel-head-row">
+          <div>
+            <h3>Histórico da assinatura</h3>
+            <p class="muted">Registro das alterações e ativações realizadas na sua conta.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Plano</th>
+                <th>Ciclo / Pagamento</th>
+                <th>Status</th>
+                <th class="num">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(user.planHistory && user.planHistory.length ? user.planHistory : [{
+                date: (user.planStartedAt || '2026-11-29').split('-').reverse().join('/'),
+                planName: currentPlan.name,
+                cycle: user.billingCycle === 'annual' ? 'Anual (-20%)' : 'Mensal',
+                method: activePrice === 0 ? 'Gratuito' : 'Pix',
+                status: 'Ativo',
+                amount: activePrice
+              }]).map(h => `
+                <tr>
+                  <td>${esc(h.date)}</td>
+                  <td><strong>${esc(h.planName)}</strong></td>
+                  <td>${esc(h.cycle)} · ${esc(h.method)}</td>
+                  <td><span class="status-pill done">${esc(h.status)}</span></td>
+                  <td class="num">${h.amount === 0 ? 'R$ 0,00' : CLData.formatBRL(h.amount) + '/mês'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GARANTIAS -->
       <section class="section panel">
         <h3>Transparência na assinatura</h3>
         <div class="guarantee-grid">
@@ -1792,6 +1951,20 @@ const CLAppViews = (() => {
             <p class="muted">${esc(plan.tagline)}</p>
             ${link('planos', 'Gerenciar ou mudar plano', 'btn outline full')}
           </div>
+
+          <div class="panel">
+            <h3>Atalhos da conta</h3>
+            <div class="compact-list" style="margin-top:8px">
+              ${user.role === 'company'
+                ? `${link('relatorios', `${icon('chart')} Relatório de Desempenho`, 'btn ghost full sm')}
+                   ${link('rede', `${icon('users')} Rede Empresarial B2B`, 'btn ghost full sm')}
+                   ${link('meu-negocio', `${icon('store')} Minha Vitrine & Mensagens`, 'btn ghost full sm')}`
+                : `${link('progresso', `${icon('chart')} Meu Progresso Pessoal`, 'btn ghost full sm')}
+                   ${link('comunidade', `${icon('users')} Comunidade de Paulista`, 'btn ghost full sm')}
+                   ${link('explorar', `${icon('search')} Explorar Serviços Locais`, 'btn ghost full sm')}`
+              }
+            </div>
+          </div>
         </aside>
       </div>
     `;
@@ -1850,7 +2023,7 @@ const CLAppViews = (() => {
           <div class="form-row">
             <div class="field">
               <label for="rec-date">Data</label>
-              <input id="rec-date" name="date" type="date" required value="2026-11-29">
+              <input id="rec-date" name="date" type="date" required value="${new Date().toISOString().slice(0, 10)}">
             </div>
             <div class="field">
               <label for="rec-status">Status</label>
@@ -1981,6 +2154,22 @@ const CLAppViews = (() => {
           <div class="modal-actions">
             <button type="button" class="btn ghost" data-action="close-modal">Cancelar</button>
             <button type="submit" class="btn">Salvar sessão</button>
+          </div>
+        </form>
+      `);
+    }
+
+    if (m === 'edit-study-goal') {
+      const currentGoal = user.weeklyStudyGoalMinutes || 120;
+      return modal('modal-study-goal', 'Ajustar meta semanal de estudo', 'A linha tracejada no seu gráfico acompanha esta meta.', `
+        <form id="edit-study-goal-form" class="stacked-form">
+          <div class="field">
+            <label for="sg-min">Meta semanal (em minutos)</label>
+            <input id="sg-min" name="minutes" type="number" min="15" max="1200" step="15" required value="${currentGoal}">
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn ghost" data-action="close-modal">Cancelar</button>
+            <button type="submit" class="btn">Salvar meta</button>
           </div>
         </form>
       `);
