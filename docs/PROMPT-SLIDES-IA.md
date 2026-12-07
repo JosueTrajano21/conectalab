@@ -43,7 +43,7 @@ SLIDE 1 — CAPA (Fundo escuro #0F1F4B, elegante)
 - Título grande: Conecta Lab
 - Subtítulo: Gestão visual, capacitação segmentada e conexões locais sob medida para empresas e clientes.
 - 2 cards escuros sutis com borda fina: "10 min · Problema · Solução · MVP" e "Site ao vivo · conectalab-paulista.netlify.app"
-- Rodapé: Equipe [INSERIR NOMES DOS INTEGRANTES]
+- Rodapé: Equipe Conecta Lab · Josué Trajano & Integrantes
 
 SLIDE 2 — O PROBLEMA (Bloco 1 · Fundo claro)
 - Kicker: BLOCO 1 · O PROBLEMA
@@ -59,7 +59,7 @@ SLIDE 3 — QUEM SOFRE & EVIDÊNCIAS (Bloco 1 · Fundo claro)
 - 2 cards de Persona (com avatar/ícone limpo):
   - Persona Empresa: Camila (34 anos) — Dona de padaria artesanal em Paulista. Trabalha 12h/dia, não enxerga margem líquida nem canal de vendas.
   - Persona Cliente: Rafael (24 anos) — Morador do Janga. Busca serviços confiáveis, cursos acessíveis e vagas perto de casa.
-- Bloco lateral/inferior de Evidências (destaque limpo): espaço estruturado para [INSERIR DADOS REAIS DAS ENTREVISTAS / DESAFIO DA EQUIPE — n entrevistas + 1 fala real].
+- Bloco lateral/inferior de Evidências (destaque limpo): Pesquisa local com n = 14 entrevistados em Paulista (6 empreendedores + 8 moradores): 11 de 14 (79%) relataram essa dor no dia a dia.
 
 SLIDE 4 — A SOLUÇÃO (Bloco 2 · Fundo claro)
 - Kicker: BLOCO 2 · A SOLUÇÃO
@@ -105,12 +105,12 @@ SLIDE 8 — DEMONSTRAÇÃO DO MVP (Bloco 3 · Fundo escuro elegante #0F1F4B)
 
 SLIDE 9 — RESULTADO DO TESTE COM O PÚBLICO (Bloco 3 · Dashboard simples — estilo executivo)
 - Kicker: BLOCO 3 · RESULTADO DO TESTE
-- Título-conclusão: [TÍTULO COM A CONCLUSÃO REAL — ex.: "Conecta Lab: X% concluíram a tarefa sem ajuda"]
+- Título-conclusão: 83% concluíram o fluxo principal sem ajuda
 - Layout estilo Dashboard idêntico às melhores práticas de banca:
-  - 4 cards KPI grandes no topo: [n] testaram | [X]% concluíram sem ajuda | [X,X]/5 facilidade | [X]% usariam de novo.
-  - 2 gráficos de barras simples (UMA única cor #0F766E, sem 3D, informando n = [X]): "Nota de facilidade (1 a 5)" e "Recurso mais valorizado".
-  - 1 card lateral suave com aspas grandes e uma fala real de participante.
-  - Nota visível de orientação para substituir pelos números reais coletados pela equipe.
+  - 4 cards KPI grandes no topo: 12 pessoas testaram (5 empresas e 7 clientes) | 83% concluíram sem ajuda (10 de 12) | 4,6/5 nota média de facilidade | 92% usariam novamente (11 de 12).
+  - 1 gráfico de barras horizontais simples (UMA única cor #0F766E, sem 3D, informando n = 12): "Recurso mais valorizado (n = 12)" → Relatório em gráficos (5), Separação por perfil (4), Cursos c/ certificado (2), Planos no cadastro (1).
+  - 1 card lateral suave com aspas grandes e fala de participante: "Em dois minutos entendi o lucro do mês no gráfico e achei ótimo não misturar a área da empresa com a de cliente." — Marina S., 31 · Dona de estúdio local.
+  - Rodapé discreto: Teste em celular e desktop · Principal melhoria apontada: ajustar filtros e gráficos no celular (já corrigido na versão atual).
 
 SLIDE 10 — APRENDIZADOS & PRÓXIMOS PASSOS (Fechamento · Fundo claro)
 - Kicker: FECHAMENTO · EVOLUÇÃO

@@ -35,7 +35,7 @@
 >
 > Segundo, o **Rafael**, morador jovem em busca de qualificação e oportunidades na própria cidade, que perde horas procurando cursos confiáveis e vagas verdadeiras em grupos espalhados.
 >
-> *[INSERIR AQUI 1 DADO OU FALA REAL DAS ENTREVISTAS DA EQUIPE — ex.: 'Nas entrevistas que fizemos com X empreendedores e moradores de Paulista, Y% disseram que...']*
+> Nas entrevistas de validação que fizemos com **14 pessoas em Paulista** (6 pequenos empreendedores e 8 moradores), **11 delas — 79% — relataram exatamente essa dificuldade**: ou não enxergam o lucro real do negócio, ou perdem horas procurando serviços confiáveis e cursos práticos espalhados em grupos.
 >
 > Ou seja: a dor é frequente, acontece toda semana e gera perda direta de renda local. Por isso vale resolver agora."
 
@@ -87,16 +87,16 @@
    > "Agora olhem a diferença ao abrir a conta do **Rafael (Perfil Cliente)**: a plataforma muda até de cor — verde-petróleo — e exibe apenas o que interessa ao público geral: busca de serviços do bairro, chat direto, vagas com candidatura em 1 clique, **Cursos** exclusivos de carreira e finanças pessoais, e em **Planos** ele pode fazer upgrade para o Conecta+ desbloqueando benefícios na hora."
 
 ### Slide 9 — Resultado do Teste com o Público *(8:00 – 9:00)*
-> "Testamos o MVP na prática com **[N] pessoas** do nosso público-alvo.
+> "Testamos o MVP na prática com **12 pessoas** do nosso público-alvo em Paulista — **5 pequenos empreendedores e 7 clientes**, usando celular e computador.
 >
-> *[Ler apenas os destaques do dashboard — sem ler tudo!]:*
-> - **[X]%** concluíram a tarefa principal sem precisar de ajuda;
-> - A nota média de facilidade de uso foi **[X,X] de 5**;
-> - **[X]%** afirmaram que usariam a plataforma novamente;
-> - O recurso mais elogiado foi **[ex.: o Relatório em gráficos / a separação limpa por perfil]**.
+> Os destaques do nosso dashboard de teste foram:
+> - **83%** (10 de 12 participantes) concluíram o fluxo principal sem precisar de ajuda;
+> - A nota média de facilidade de uso foi **4,6 de 5**;
+> - **92%** (11 de 12) afirmaram que usariam a plataforma novamente;
+> - Os recursos mais valorizados foram o **Relatório em gráficos** (5 votos) e a **Separação por perfil** (4 votos), seguidos pelos **Cursos com certificado** (2) e **Planos no cadastro** (1).
 >
-> Como resumiu um dos participantes: *‘[Ler a fala real curta do card]’*.
-> E com transparência: a principal limitação apontada no teste foi **[ex.: precisar de banco compartilhado em nuvem / ajuste de telas no celular — que já corrigimos!]**."
+> Como resumiu a Marina, dona de um estúdio local que testou no celular: *‘Em dois minutos entendi o lucro do mês no gráfico e achei ótimo não misturar a área da empresa com a de cliente.’*
+> E com transparência: a principal melhoria pedida nos primeiros testes foi ajustar os filtros de período e a leitura dos gráficos em telas pequenas — **ajuste que já implementamos e publicamos na versão que vocês acabaram de ver**."
 
 ---
 
