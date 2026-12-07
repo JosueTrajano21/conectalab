@@ -43,7 +43,7 @@ SLIDE 1 — CAPA (Fundo escuro #0F1F4B, elegante)
 - Título grande: Conecta Lab
 - Subtítulo: Gestão visual, capacitação segmentada e conexões locais sob medida para empresas e clientes.
 - 2 cards escuros sutis com borda fina: "10 min · Problema · Solução · MVP" e "Site ao vivo · conectalab-paulista.netlify.app"
-- Rodapé: Equipe Conecta Lab · Josué Trajano & Integrantes
+- Rodapé: Equipe Conecta Lab · Cauã Henrique, Josué Trajano, Lucas Matheus e Pedro Gustavo
 
 SLIDE 2 — O PROBLEMA (Bloco 1 · Fundo claro)
 - Kicker: BLOCO 1 · O PROBLEMA
@@ -59,7 +59,7 @@ SLIDE 3 — QUEM SOFRE & EVIDÊNCIAS (Bloco 1 · Fundo claro)
 - 2 cards de Persona (com avatar/ícone limpo):
   - Persona Empresa: Camila (34 anos) — Dona de padaria artesanal em Paulista. Trabalha 12h/dia, não enxerga margem líquida nem canal de vendas.
   - Persona Cliente: Rafael (24 anos) — Morador do Janga. Busca serviços confiáveis, cursos acessíveis e vagas perto de casa.
-- Bloco lateral/inferior de Evidências (destaque limpo): Pesquisa local com n = 14 entrevistados em Paulista (6 empreendedores + 8 moradores): 11 de 14 (79%) relataram essa dor no dia a dia.
+- Bloco lateral/inferior de Evidências (destaque limpo): Entrevistas iniciais da dor (n = 14 em Paulista: 6 empreendedores + 8 moradores): 11 de 14 (79%) relataram essa dor no dia a dia.
 
 SLIDE 4 — A SOLUÇÃO (Bloco 2 · Fundo claro)
 - Kicker: BLOCO 2 · A SOLUÇÃO
@@ -124,7 +124,7 @@ SLIDE 11 — ENCERRAMENTO (Fundo escuro #0F1F4B, elegante)
 - Título de impacto: Dor real. Solução clara. MVP funcionando.
 - Subtítulo: Fortalecendo quem empreende e aproximando quem consome na própria cidade.
 - Links e contato: conectalab-paulista.netlify.app  ·  github.com/JosueTrajano21/conectalab
-- Nomes dos integrantes da equipe + "Obrigado! Espaço para perguntas."
+- Equipe: Cauã Henrique, Josué Trajano, Lucas Matheus e Pedro Gustavo · "Obrigado! Espaço para perguntas."
 
 Gere também notas curtas do apresentador para cada slide indicando exatamente o tempo sugerido.
 ```

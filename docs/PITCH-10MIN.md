@@ -1,5 +1,6 @@
 # Script de Apresentação Estilo Pitch — Conecta Lab · Paulista
 **Formato Oficial: Laboratório de Empreendimentos Inovadores**
+- **Equipe:** Cauã Henrique, Josué Trajano, Lucas Matheus e Pedro Gustavo
 - **Tempo máximo rígido:** 10 minutos (encerra em 10:00)
 - **Apresentadores:** Até 2 integrantes (**Pessoa A:** 0:00 a 5:30 · **Pessoa B:** 5:30 a 10:00) — *ou 1 apresentador seguindo a mesma cadência*
 - **Regra de ouro da demo:** Login já pronto via links diretos (`?demo=empresa` e `?demo=cliente`), sem perder tempo preenchendo cadastro. Se a internet/projetor travar por mais de 20s, mostrar os prints reais já embutidos no Slide 8!
