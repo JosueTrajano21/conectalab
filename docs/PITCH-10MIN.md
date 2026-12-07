@@ -78,7 +78,7 @@
 > **O que deixamos de fora de propósito nesta versão?** Gateway de pagamento bancário real e servidor multiusuário em nuvem — fizemos isso de propósito para validar primeiro a experiência, os fluxos e a utilidade com zero custo de infraestrutura. Os dados ficam salvos localmente no navegador."
 
 ### Slide 8 — Demonstração Ao Vivo ("Caminho Feliz") *(6:15 – 8:00 — 1 min 45 s)*
-*(Deixe as 2 abas já abertas antes de começar! Não digite login na hora!)*
+*(Deixe as 3 abas já abertas antes de começar! Não digite login na hora!)*
 
 1. **Aba 1 — Landing Page (`https://conectalab-paulista.netlify.app/`):** *(15s)*
    > "Aqui temos o site real no ar: o visitante entende imediatamente a separação Empresa × Cliente, vê uma prévia do gráfico e pode alternar os planos mensais e anuais."
