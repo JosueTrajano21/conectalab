@@ -94,6 +94,7 @@ const CLCharts = (() => {
           </svg>
           <div class="chart-tooltip" hidden></div>
         </div>
+        <div class="chart-scroll-hint">← Arraste para o lado para ver todos os meses →</div>
       </div>
     `;
   }
@@ -228,6 +229,7 @@ const CLCharts = (() => {
           </svg>
           <div class="chart-tooltip" hidden></div>
         </div>
+        <div class="chart-scroll-hint">← Arraste para o lado se necessário →</div>
       </div>
     `;
   }

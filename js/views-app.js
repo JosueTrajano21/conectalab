@@ -267,7 +267,7 @@ const CLAppViews = (() => {
       <!-- KPI GRID -->
       <section class="kpi-grid">
         <article class="kpi-card">
-          <div class="kpi-top"><span>Receita no mês</span><span class="kpi-badge ${analytics.monthlyGrowthPct >= 0 ? 'up' : 'neutral'}">${analytics.monthlyGrowthPct >= 0 ? '+' : ''}${analytics.monthlyGrowthPct}% vs mês ant.</span></div>
+          <div class="kpi-top"><span>Receita no mês</span><span class="kpi-badge ${analytics.monthlyGrowthPct >= 0 ? 'up' : 'neutral'}">${analytics.monthlyGrowthPct >= 0 ? '+' : ''}${analytics.monthlyGrowthPct}% mês</span></div>
           <strong>${CLData.formatBRL(analytics.novRevenue)}</strong>
           <small>Meta mensal: ${CLData.formatBRL(user.goals?.monthlyRevenue || 13500)}</small>
         </article>

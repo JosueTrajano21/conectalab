@@ -1177,6 +1177,22 @@
         app.ui.planCycle = app.currentUser.billingCycle || 'monthly';
       }
     }
+
+    // Link direto de demonstração: ?demo=empresa ou ?demo=cliente (ótimo para apresentações)
+    const demo = new URLSearchParams(location.search).get('demo');
+    if (demo === 'empresa' || demo === 'cliente') {
+      const demoEmail = demo === 'empresa' ? 'camila@aurora.com.br' : 'rafael@email.com';
+      const demoAcc = app.accounts.find(a => a.email === demoEmail);
+      const targetHash = location.hash && location.hash !== '#/' ? location.hash : '';
+      history.replaceState(null, '', location.pathname + (targetHash || ''));
+      if (demoAcc) {
+        app.currentUser = demoAcc;
+        resetProfileFilters();
+        app.ui.planCycle = demoAcc.billingCycle || 'monthly';
+        await LabDB.setMeta('sessionAccountId', demoAcc.id);
+        if (!targetHash) location.hash = demo === 'empresa' ? '/painel' : '/inicio';
+      }
+    }
     render();
   }
 
